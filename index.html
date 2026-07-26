@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>هدية صغيرة ليكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep: #240F17;
+    --bg-card: #341823;
+    --gold: #D8A94E;
+    --gold-soft: #E9CB93;
+    --rose: #E48AA0;
+    --rose-deep: #B85670;
+    --cream: #F7ECDD;
+    --cream-dim: #CDB9A9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background: var(--bg-deep);
+    font-family:'Cairo', sans-serif;
+    color: var(--cream);
+    overflow:hidden;
+    touch-action:none;
+    user-select:none;
+  }
+  #stage{
+    position:relative;
+    width:100vw; height:100vh;
+    overflow:hidden;
+  }
+
+  /* ---- screen: intro ---- */
+  .screen{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding: 24px;
+    transition: opacity .6s ease;
+  }
+  .hidden{opacity:0; pointer-events:none;}
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:2px;
+    color: var(--gold-soft);
+    margin-bottom:10px;
+    opacity:.85;
+  }
+  h1.title{
+    font-family:'Aref Ruqaa', serif;
+    font-size:38px;
+    font-weight:700;
+    color: var(--cream);
+    margin:0 0 14px;
+    line-height:1.35;
+  }
+  p.sub{
+    font-family:'Cairo', sans-serif;
+    font-size:15.5px;
+    color: var(--cream-dim);
+    max-width:320px;
+    line-height:1.9;
+    margin: 0 0 30px;
+  }
+  .btn{
+    font-family:'Cairo', sans-serif;
+    font-size:16px;
+    font-weight:700;
+    color: var(--bg-deep);
+    background: linear-gradient(0deg, var(--gold), var(--gold));
+    background-color: var(--gold);
+    border:none;
+    padding:14px 40px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(216,169,78,.25);
+    transition: transform .15s ease;
+  }
+  .btn:active{ transform: scale(.96); }
+  .btn.secondary{
+    background: transparent;
+    color: var(--gold-soft);
+    border: 1px solid var(--gold-soft);
+    box-shadow:none;
+  }
+
+  .heart-badge{
+    font-size:44px;
+    margin-bottom:18px;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.3));
+  }
+
+  /* ---- game screen ---- */
+  #gameScreen{ justify-content:flex-start; padding-top: 26px; }
+  #hud{
+    width:100%;
+    max-width:420px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 0 22px;
+    margin-bottom: 6px;
+  }
+  #hud .label{
+    font-size:12px;
+    color: var(--cream-dim);
+    letter-spacing:1px;
+  }
+  #hud .value{
+    font-family:'Aref Ruqaa', serif;
+    font-size:26px;
+    color: var(--gold-soft);
+  }
+  #progressWrap{
+    width: 86%;
+    max-width: 340px;
+    height: 6px;
+    background: rgba(255,255,255,.08);
+    border-radius: 999px;
+    overflow:hidden;
+    margin: 6px 0 4px;
+  }
+  #progressBar{
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--rose-deep), var(--gold));
+    transition: width .25s ease;
+  }
+  #playArea{
+    position:relative;
+    width:100%;
+    flex:1;
+    overflow:hidden;
+  }
+  .falling-heart{
+    position:absolute;
+    top:-40px;
+    font-size:26px;
+    line-height:1;
+    pointer-events:none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.35));
+    will-change: transform, top;
+  }
+  #basket{
+    position:absolute;
+    bottom: 18px;
+    width:64px;
+    height:64px;
+    left:50%;
+    transform: translateX(-50%);
+    font-size:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.4));
+  }
+  .catch-pop{
+    position:absolute;
+    font-size:13px;
+    color: var(--gold-soft);
+    font-weight:700;
+    pointer-events:none;
+    animation: popUp .7s ease forwards;
+  }
+  @keyframes popUp{
+    0%{ transform: translateY(0); opacity:1; }
+    100%{ transform: translateY(-38px); opacity:0; }
+  }
+
+  /* ---- ending screen ---- */
+  #endScreen{
+    background: radial-gradient(circle at 50% 30%, rgba(216,169,78,.10), transparent 55%), var(--bg-deep);
+  }
+  .sparkle{
+    position:absolute;
+    color: var(--gold-soft);
+    font-size:14px;
+    opacity:0;
+    animation: sparkleFade 2.2s ease forwards;
+    pointer-events:none;
+  }
+  @keyframes sparkleFade{
+    0%{ opacity:0; transform: scale(.4) translateY(6px); }
+    30%{ opacity:1; transform: scale(1) translateY(0); }
+    100%{ opacity:0; transform: scale(.7) translateY(-16px); }
+  }
+  .center-heart{
+    font-size:56px;
+    margin-bottom: 22px;
+    animation: beat 1.6s ease-in-out infinite;
+  }
+  @keyframes beat{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.12); }
+  }
+  #apologyBox{
+    max-width: 340px;
+  }
+  .apology-line{
+    font-family:'Aref Ruqaa', serif;
+    font-size: 30px;
+    font-weight:700;
+    color: var(--cream);
+    line-height:1.7;
+    margin: 0 0 20px;
+    opacity:0;
+    animation: lineIn 1s ease forwards;
+  }
+  .apology-line span{
+    color: var(--gold-soft);
+  }
+  @keyframes lineIn{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .invite-line{
+    font-size:15.5px;
+    color: var(--cream-dim);
+    line-height:1.9;
+    margin: 0 0 30px;
+    opacity:0;
+    animation: lineIn 1s ease forwards;
+    animation-delay: .5s;
+    max-width: 300px;
+  }
+  #endBtnWrap{
+    opacity:0;
+    animation: lineIn 1s ease forwards;
+    animation-delay: 1s;
+  }
+
+  .footer-note{
+    position:absolute;
+    bottom:14px;
+    font-size:11px;
+    color: var(--cream-dim);
+    opacity:.55;
+    letter-spacing:.5px;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- intro -->
+  <div class="screen" id="introScreen">
+    <div class="heart-badge">🌹</div>
+    <div class="eyebrow">لعبة صغيرة قبل الكلام الكبير</div>
+    <h1 class="title">امسكي الورد اللي بيقع…<br>وسيبيني أقولك اللي جوايا</h1>
+    <p class="sub">حركي إيدك يمين وشمال عشان تحركي السلة، وامسكي الورد اللي بينزل. لما تكمّلي العدد، هفتحلك حاجة.</p>
+    <button class="btn" id="startBtn">يلا نلعب</button>
+  </div>
+
+  <!-- game -->
+  <div class="screen hidden" id="gameScreen">
+    <div id="hud">
+      <div>
+        <div class="label">الورد</div>
+        <div class="value"><span id="scoreVal">0</span> / <span id="targetVal">24</span></div>
+      </div>
+      <div style="text-align:left;">
+        <div class="label">فاتك</div>
+        <div class="value" id="missVal">0</div>
+      </div>
+    </div>
+    <div id="progressWrap"><div id="progressBar"></div></div>
+    <div id="playArea">
+      <div id="basket">🧺</div>
+    </div>
+  </div>
+
+  <!-- end -->
+  <div class="screen hidden" id="endScreen">
+    <div class="center-heart">❤️</div>
+    <div id="apologyBox">
+      <p class="apology-line">حقك عليّا يا <span>نور عيني</span></p>
+      <p class="invite-line">مش هقولك أسف بالكلام بس… هقولهالك بفعل: تعالي نقعد سوا، وأنا أكيد هعوض كل دقيقة زعلتك فيها.</p>
+      <div id="endBtnWrap">
+        <button class="btn" id="restartBtn" style="margin-left:8px;">العبي تاني</button>
+      </div>
+    </div>
+    <div class="footer-note">صُنعت بحب… ومسكة قلوب مش سهلة 🤍</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const introScreen = document.getElementById('introScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const endScreen = document.getElementById('endScreen');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const playArea = document.getElementById('playArea');
+  const basket = document.getElementById('basket');
+  const scoreVal = document.getElementById('scoreVal');
+  const missVal = document.getElementById('missVal');
+  const targetVal = document.getElementById('targetVal');
+  const progressBar = document.getElementById('progressBar');
+
+  const TARGET = 24;
+  let score = 0;
+  let misses = 0;
+  let basketX = 0.5; // 0..1 fraction of playArea width
+  let running = false;
+  let spawnTimer = null;
+  let rafId = null;
+  const activeHearts = [];
+  const heartEmojis = ['🌹','🌻','🌸','💮'];
+
+  function showScreen(el){
+    [introScreen, gameScreen, endScreen].forEach(s => s.classList.add('hidden'));
+    el.classList.remove('hidden');
+  }
+
+  function setBasketPos(clientX){
+    const rect = playArea.getBoundingClientRect();
+    let frac = (clientX - rect.left) / rect.width;
+    frac = Math.max(0.06, Math.min(0.94, frac));
+    basketX = frac;
+    basket.style.left = (frac * 100) + '%';
+  }
+
+  playArea.addEventListener('mousemove', (e) => setBasketPos(e.clientX));
+  playArea.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) setBasketPos(e.touches[0].clientX);
+    e.preventDefault();
+  }, {passive:false});
+  playArea.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches[0]) setBasketPos(e.touches[0].clientX);
+  }, {passive:true});
+
+  function spawnHeart(){
+    if (!running) return;
+    const rect = playArea.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'falling-heart';
+    el.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    const xFrac = 0.08 + Math.random() * 0.84;
+    el.style.left = (xFrac * 100) + '%';
+    playArea.appendChild(el);
+    activeHearts.push({
+      el,
+      xFrac,
+      y: -40,
+      speed: 1.4 + Math.random() * 1.3
+    });
+    spawnTimer = setTimeout(spawnHeart, 620 + Math.random()*420);
+  }
+
+  function popCatch(xFrac, y){
+    const rect = playArea.getBoundingClientRect();
+    const pop = document.createElement('div');
+    pop.className = 'catch-pop';
+    pop.textContent = '+1';
+    pop.style.left = (xFrac*100) + '%';
+    pop.style.top = y + 'px';
+    playArea.appendChild(pop);
+    setTimeout(() => pop.remove(), 720);
+  }
+
+  function tick(){
+    if (!running) return;
+    const rect = playArea.getBoundingClientRect();
+    const areaH = rect.height;
+    const areaW = rect.width;
+    const basketPxX = basketX * areaW;
+    const basketY = areaH - 78;
+
+    for (let i = activeHearts.length - 1; i >= 0; i--){
+      const h = activeHearts[i];
+      h.y += h.speed;
+      h.el.style.top = h.y + 'px';
+
+      const heartPxX = h.xFrac * areaW;
+
+      if (h.y > basketY - 10 && h.y < basketY + 30 && Math.abs(heartPxX - basketPxX) < 42){
+        popCatch(h.xFrac, h.y);
+        h.el.remove();
+        activeHearts.splice(i,1);
+        score++;
+        updateHud();
+        if (score >= TARGET){
+          endGame();
+          return;
+        }
+        continue;
+      }
+
+      if (h.y > areaH + 20){
+        h.el.remove();
+        activeHearts.splice(i,1);
+        misses++;
+        missVal.textContent = misses;
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function updateHud(){
+    scoreVal.textContent = score;
+    targetVal.textContent = TARGET;
+    progressBar.style.width = Math.min(100, (score/TARGET)*100) + '%';
+  }
+
+  function clearHearts(){
+    activeHearts.forEach(h => h.el.remove());
+    activeHearts.length = 0;
+  }
+
+  function startGame(){
+    score = 0; misses = 0;
+    updateHud();
+    missVal.textContent = 0;
+    clearHearts();
+    basketX = 0.5;
+    basket.style.left = '50%';
+    showScreen(gameScreen);
+    running = true;
+    spawnHeart();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function endGame(){
+    running = false;
+    clearTimeout(spawnTimer);
+    cancelAnimationFrame(rafId);
+    clearHearts();
+    showScreen(endScreen);
+    launchSparkles();
+  }
+
+  function launchSparkles(){
+    const symbols = ['✨','⭐','💫'];
+    for (let i = 0; i < 16; i++){
+      setTimeout(() => {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        s.style.left = (10 + Math.random()*80) + '%';
+        s.style.top = (10 + Math.random()*70) + '%';
+        endScreen.appendChild(s);
+        setTimeout(() => s.remove(), 2300);
+      }, i * 140);
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+})();
+</script>
+
+</body>
+</html>
